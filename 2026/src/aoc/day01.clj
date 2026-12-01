@@ -4,26 +4,21 @@
 (defn parse [path]
   (->> (slurp path)
        str/split-lines
-       (map parse-long)))
+       (keep parse-long)))
 
-(defn sorted-ids [ids]
+(defn ranked [ids]
   (->> (frequencies ids)
        (sort-by second)))
 
-(defn prod-3 [ids]
-  (->> (take 3 ids)
-       (map first)
-       (reduce *)))
+(defn product-of [n pairs]
+  (transduce (comp (map key) (take n)) * 1 pairs))
 
-(defn part1 [ids]
-  (->> (sorted-ids ids)
-       reverse
-       prod-3))
-
-(defn part2 [ids]
-  (->> (sorted-ids ids)
-       prod-3))
+(defn solve [ids]
+  (let [r (ranked ids)]
+    [(product-of 3 (reverse r))
+     (product-of 3 r)]))
 
 (defn -main [& _]
-  (let [ids (parse "inputs/day01")]
-    (println "Day 1\nPart 1: " (part1 ids) "\nPart 2: " (part2 ids))))
+  (let [[p1 p2] (solve (parse "inputs/day01"))]
+    (println (format "Day 1%nPart 1: %d%nPart 2: %d" p1 p2))))
+
