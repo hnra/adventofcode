@@ -3,18 +3,17 @@
 
 (defn parse [path] (str/trim (slurp path)))
 
+(def waypoints "roygbv")
+
+(def ix (zipmap waypoints (range)))
+
 (defn distance [from to]
-  (let [waypoints "roygbv"]
-    (let [f (str/index-of waypoints from)]
-      (let [t (str/index-of waypoints to)]
-        (+ 1 (mod (- t (+ 1 f)) 6))))))
+  (inc (mod (- (ix to) (ix from) 1) 6)))
 
 (defn solve [xs]
-  (second (reduce
-           (fn [[from d] to]
-             [to (+ d (distance from to))])
-           ["r" 0]
-           xs)))
+  (->> (cons \r xs)
+       (partition 2 1)
+       (transduce (map (fn [[from to]] (distance from to))) + 0)))
 
 (defn -main [& _]
   (let [p1 (solve (parse "inputs/day02"))]
